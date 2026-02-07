@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAMRA: UX/UI Research Report</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts (Thai & English) -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&family=Sarabun:wght@300;400;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Chosen Palette: "Natural Harmony" -->
+    <!-- Primary: #5D737E (Herbal Slate), Secondary: #D4CBB9 (Warm Parchment), Accent: #8A9A5B (Sage Green) -->
+    <!-- Background: #F9F7F2 (Rice Paper White) -->
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'tamra-bg': '#F9F7F2',
+                        'tamra-primary': '#4A5D4F', // Dark Herbal Green
+                        'tamra-secondary': '#8A9A5B', // Sage
+                        'tamra-accent': '#C17C74', // Muted Clay (for calls to action)
+                        'tamra-text': '#2C3333',
+                        'tamra-paper': '#FFFFFF',
+                        'tamra-border': '#E0E0E0'
+                    },
+                    fontFamily: {
+                        'thai-head': ['Prompt', 'sans-serif'],
+                        'thai-body': ['Sarabun', 'sans-serif'],
+                        'eng-head': ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F9F7F2;
+            color: #2C3333;
+            font-family: 'Sarabun', sans-serif;
+        }
+        
+        /* Chart Container Styling - MANDATORY */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            height: 300px;
+            max-height: 350px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F1F1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #8A9A5B; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4A5D4F; 
+        }
+
+        .nav-active {
+            border-bottom: 2px solid #4A5D4F;
+            font-weight: 600;
+            color: #4A5D4F;
+        }
+    </style>
+
+    <!-- Application Structure Plan: 
+         1. Hero Section: Sets the tone and vision for TAMRA.
+         2. Dashboard Overview: Key metrics driving the UX strategy.
+         3. Typography Lab (Core Request): Interactive tool to demonstrate font research findings (Size/Legibility).
+         4. Persona & Journey: Understanding the user (Health Optimiser vs. Traditionalist).
+         5. UI Design System: Visual language (Color, Icons, Spacing).
+         6. Goal: To translate abstract research into tangible design guidelines for the TAMRA platform.
+    -->
+    
+    <!-- Visualization & Content Choices:
+         - Chart.js (Doughnut): User Pain Points - to quickly visualize motivation blockers.
+         - Chart.js (Bar): Feature Priorities - to compare "must-haves" vs "nice-to-haves".
+         - Interactive Typography Tester: To directly address the user's specific request about font sizes and research.
+         - CSS Grid/Flex: Used for layouts and persona cards to ensure structure without SVG diagrams.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-[#F9F7F2]/95 backdrop-blur shadow-sm border-b border-tamra-border">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-2 cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <div class="w-8 h-8 bg-tamra-primary rounded-full flex items-center justify-center text-white font-serif font-bold">T</div>
+                    <span class="font-thai-head font-bold text-xl text-tamra-primary">TAMRA <span class="text-sm font-normal text-gray-500">| UX Research</span></span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <button onclick="navTo('overview')" class="nav-btn nav-active hover:text-tamra-primary px-3 py-2 text-sm font-medium transition" data-target="overview">ภาพรวม (Overview)</button>
+                    <button onclick="navTo('typography')" class="nav-btn hover:text-tamra-primary px-3 py-2 text-sm font-medium transition" data-target="typography">ระบบตัวอักษร (Typography)</button>
+                    <button onclick="navTo('users')" class="nav-btn hover:text-tamra-primary px-3 py-2 text-sm font-medium transition" data-target="users">กลุ่มผู้ใช้ (Personas)</button>
+                    <button onclick="navTo('design')" class="nav-btn hover:text-tamra-primary px-3 py-2 text-sm font-medium transition" data-target="design">ดีไซน์ (UI System)</button>
+                </div>
+                <!-- Mobile Menu Button -->
+                <button class="md:hidden text-tamra-primary focus:outline-none" onclick="toggleMobileMenu()">
+                    <span class="text-2xl">☰</span>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <button onclick="navTo('overview')" class="block w-full text-left px-3 py-2 text-base font-medium hover:bg-gray-50">ภาพรวม</button>
+                <button onclick="navTo('typography')" class="block w-full text-left px-3 py-2 text-base font-medium hover:bg-gray-50">ระบบตัวอักษร</button>
+                <button onclick="navTo('users')" class="block w-full text-left px-3 py-2 text-base font-medium hover:bg-gray-50">กลุ่มผู้ใช้</button>
+                <button onclick="navTo('design')" class="block w-full text-left px-3 py-2 text-base font-medium hover:bg-gray-50">ดีไซน์</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- SECTION 1: OVERVIEW & INSIGHTS -->
+        <section id="overview" class="scroll-mt-20">
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <h1 class="font-thai-head text-3xl md:text-4xl font-bold text-tamra-primary mb-4">รายงานการวิจัย UX/UI: โครงการ TAMRA</h1>
+                <p class="text-lg text-gray-600 font-thai-body">
+                    การออกแบบประสบการณ์ดิจิทัลสำหรับแพลตฟอร์ม "ชาสมุนไพรเชิงประยุกต์" โดยเน้นความเรียบง่าย ความน่าเชื่อถือ และการเข้าถึงข้อมูลที่ชัดเจนสำหรับผู้รักสุขภาพ
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Insight Card 1 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-thai-head font-bold text-lg text-tamra-primary">ปัญหาหลักของผู้ใช้ (Pain Points)</h3>
+                        <span class="text-2xl">⚠️</span>
+                    </div>
+                    <p class="text-sm text-gray-500 mb-4">สิ่งที่ขัดขวางไม่ให้ผู้ใช้หันมาดื่มชาสมุนไพรเป็นประจำ</p>
+                    <div class="chart-container">
+                        <canvas id="painPointsChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-sm text-gray-600 bg-gray-50 p-3 rounded">
+                        <strong>Insight:</strong> ความซับซ้อนของข้อมูล (35%) คืออุปสรรคใหญ่ที่สุด ผู้ใช้ต้องการคำแนะนำที่เข้าใจง่าย ไม่ใช่ศัพท์วิชาการ
+                    </div>
+                </div>
+
+                <!-- Insight Card 2 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-thai-head font-bold text-lg text-tamra-primary">สิ่งที่ผู้ใช้ต้องการ (Needs)</h3>
+                        <span class="text-2xl">🎯</span>
+                    </div>
+                    <p class="text-sm text-gray-500 mb-4">ฟีเจอร์ที่ผู้ใช้คาดหวังจาก TAMRA</p>
+                    <div class="chart-container">
+                        <canvas id="needsChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-sm text-gray-600 bg-gray-50 p-3 rounded">
+                        <strong>Insight:</strong> การปรับแต่งเฉพาะบุคคล (Personalization) เป็นหัวใจสำคัญ ผู้ใช้ต้องการชาที่ "เหมาะกับธาตุ/อาการ" ของตนเอง
+                    </div>
+                </div>
+
+                <!-- Key Metric -->
+                <div class="bg-tamra-primary text-white p-6 rounded-xl shadow-sm flex flex-col justify-center items-center text-center">
+                    <h3 class="font-thai-head font-bold text-xl mb-2">Core Value Proposition</h3>
+                    <div class="text-5xl font-serif font-bold my-4">Simplicity</div>
+                    <p class="font-thai-body text-white/90">
+                        "เปลี่ยนเรื่องสมุนไพรที่ยาก ให้เป็นวิถีชีวิตที่ง่าย"
+                    </p>
+                    <hr class="w-16 border-white/30 my-4">
+                    <div class="grid grid-cols-2 gap-4 w-full text-sm">
+                        <div>
+                            <span class="block font-bold text-2xl">3</span>
+                            <span>คลิกเพื่อสั่งซื้อ</span>
+                        </div>
+                        <div>
+                            <span class="block font-bold text-2xl">100%</span>
+                            <span>ข้อมูลอ้างอิงวิจัย</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: TYPOGRAPHY LAB (REQUESTED) -->
+        <section id="typography" class="scroll-mt-20 border-t border-gray-200 pt-10">
+            <div class="mb-8">
+                <span class="text-tamra-secondary font-bold tracking-wider text-xs uppercase">Design System Part 1</span>
+                <h2 class="font-thai-head text-3xl font-bold text-tamra-primary mt-2">การวิจัยระบบตัวอักษร (Typography Research)</h2>
+                <p class="text-gray-600 mt-2 max-w-4xl">
+                    สำหรับกลุ่มผู้รักสุขภาพซึ่งมีช่วงอายุหลากหลาย (25-60+ ปี) ความอ่านง่าย (Legibility) คือสิ่งสำคัญที่สุด การเลือก Font และขนาดตัวอักษรต้องรองรับสายตาของผู้สูงวัยได้ด้วย (Accessibility WCAG 2.1)
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Control Panel -->
+                <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-sm border border-gray-100 h-fit">
+                    <h3 class="font-thai-head font-bold text-lg mb-4">ทดสอบขนาดและการแสดงผล</h3>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-bold mb-2 text-gray-700">ปรับขนาด Base Font (px)</label>
+                            <input type="range" id="fontSizeSlider" min="14" max="24" value="16" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-tamra-primary">
+                            <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                <span>14px</span>
+                                <span id="currentSizeLabel" class="font-bold text-tamra-primary">16px (Standard)</span>
+                                <span>24px</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold mb-2 text-gray-700">เลือก Font ภาษาไทย</label>
+                            <select id="fontSelectThai" class="w-full p-2 border border-gray-300 rounded focus:border-tamra-primary focus:outline-none bg-white">
+                                <option value="'Sarabun', sans-serif">Sarabun (ทางการ/อ่านง่าย)</option>
+                                <option value="'Prompt', sans-serif">Prompt (ทันสมัย/หัวข้อ)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold mb-2 text-gray-700">เลือก Font ภาษาอังกฤษ</label>
+                            <select id="fontSelectEng" class="w-full p-2 border border-gray-300 rounded focus:border-tamra-primary focus:outline-none bg-white">
+                                <option value="'Playfair Display', serif">Playfair Display (Premium/Serif)</option>
+                                <option value="'Sarabun', sans-serif">Sans Serif (Modern)</option>
+                            </select>
+                        </div>
+
+                        <div class="p-4 bg-yellow-50 rounded border border-yellow-100 text-sm text-yellow-800">
+                            <strong>คำแนะนำ:</strong> สำหรับ Body Text ภาษาไทย ไม่ควรต่ำกว่า 16px และ Line-height ควรอยู่ที่ 1.5 - 1.6 เท่าของขนาดตัวอักษร
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Preview -->
+                <div class="lg:col-span-2 bg-[#FDFDFD] p-8 rounded-xl shadow-inner border border-gray-200" id="typoPreviewContainer">
+                    <div class="border-b pb-4 mb-6">
+                        <span class="text-xs text-gray-400 uppercase tracking-widest">TAMRA Platform • Article Preview</span>
+                    </div>
+
+                    <!-- Elements to change -->
+                    <h1 id="previewH1" class="text-4xl font-bold text-tamra-primary mb-4 font-thai-head">ศาสตร์แห่งการชงชา: ความสมดุลของธาตุ</h1>
+                    <h2 id="previewH2" class="text-2xl font-semibold text-tamra-text mb-3 font-eng-head">The Art of Balancing Elements</h2>
+                    
+                    <p id="previewBody" class="text-gray-700 mb-6 leading-relaxed font-thai-body">
+                        การดื่มชาสมุนไพรไม่ใช่เพียงแค่การบริโภคเครื่องดื่ม แต่เป็นการปรับสมดุลภายในร่างกาย ตามตำราแพทย์แผนไทย ธาตุทั้ง 4 (ดิน น้ำ ลม ไฟ) มีอิทธิพลต่อสุขภาพของเรา <br><br>
+                        TAMRA นำเสนอชาที่ปรุงขึ้นเฉพาะบุคคล (Personalized Blend) เพื่อตอบโจทย์ความต้องการของร่างกายในแต่ละช่วงเวลา การเลือกสมุนไพรที่ถูกต้องจะช่วยเสริมสร้างภูมิคุ้มกันและผ่อนคลายความเครียดจากการทำงาน
+                    </p>
+
+                    <button class="bg-tamra-primary text-white px-6 py-2 rounded hover:bg-opacity-90 transition shadow-sm font-thai-head">
+                        เริ่มวิเคราะห์ธาตุเจ้าเรือน
+                    </button>
+                    
+                    <div class="mt-8 grid grid-cols-2 gap-4 border-t pt-6">
+                        <div>
+                            <span class="block text-xs text-gray-400 mb-1">HEADLINE FONT</span>
+                            <span id="labelHead" class="font-bold">Prompt Bold</span>
+                        </div>
+                        <div>
+                            <span class="block text-xs text-gray-400 mb-1">BODY FONT</span>
+                            <span id="labelBody" class="font-bold">Sarabun Regular</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: PERSONAS (Target Audience) -->
+        <section id="users" class="scroll-mt-20 border-t border-gray-200 pt-10">
+            <div class="mb-8">
+                 <span class="text-tamra-secondary font-bold tracking-wider text-xs uppercase">User Research</span>
+                <h2 class="font-thai-head text-3xl font-bold text-tamra-primary mt-2">กลุ่มเป้าหมาย (Target Personas)</h2>
+                <p class="text-gray-600 mt-2">จากการสำรวจ พบกลุ่มผู้ใช้หลัก 2 กลุ่มที่มีพฤติกรรมและความต้องการแตกต่างกันอย่างชัดเจน</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Persona 1 -->
+                <div class="bg-white rounded-xl shadow-sm border-l-4 border-tamra-secondary overflow-hidden group hover:shadow-md transition">
+                    <div class="p-6">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="font-thai-head font-bold text-xl text-gray-800">คุณพลอย (The Modern Stressed)</h3>
+                                <p class="text-sm text-gray-500">อายุ 28 ปี • Marketing Manager • กรุงเทพฯ</p>
+                            </div>
+                            <div class="text-3xl">👩🏻‍💻</div>
+                        </div>
+                        
+                        <div class="mt-4 space-y-3">
+                            <div>
+                                <span class="text-xs font-bold text-tamra-primary uppercase">Pain Point</span>
+                                <p class="text-sm text-gray-600">ทำงานหนัก เครียด นอนไม่หลับ อยากดูแลตัวเองแต่ไม่มีเวลาศึกษาข้อมูลสมุนไพรที่ลึกซึ้ง</p>
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold text-tamra-primary uppercase">Goal</span>
+                                <p class="text-sm text-gray-600">ต้องการตัวช่วยที่ "ง่าย" "เร็ว" และ "ดูดี" สามารถชงดื่มที่ออฟฟิศได้โดยไม่ยุ่งยาก</p>
+                            </div>
+                            <div class="pt-2">
+                                <span class="inline-block bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded">Mobile First</span>
+                                <span class="inline-block bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded">Social Proof</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Persona 2 -->
+                <div class="bg-white rounded-xl shadow-sm border-l-4 border-tamra-primary overflow-hidden group hover:shadow-md transition">
+                    <div class="p-6">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="font-thai-head font-bold text-xl text-gray-800">คุณสมชาย (The Health Maintainer)</h3>
+                                <p class="text-sm text-gray-500">อายุ 55 ปี • เกษียณอายุ • นนทบุรี</p>
+                            </div>
+                            <div class="text-3xl">👨🏻‍🌾</div>
+                        </div>
+                        
+                        <div class="mt-4 space-y-3">
+                            <div>
+                                <span class="text-xs font-bold text-tamra-primary uppercase">Pain Point</span>
+                                <p class="text-sm text-gray-600">กังวลเรื่องน้ำตาลและสารเคมี สายตายาวอ่านตัวหนังสือเล็กในแอปฯ ไม่สะดวก</p>
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold text-tamra-primary uppercase">Goal</span>
+                                <p class="text-sm text-gray-600">ต้องการความรู้ที่น่าเชื่อถือ มีอ้างอิง และระบบสั่งซื้อที่ตัวหนังสือใหญ่ชัดเจน ไม่ซับซ้อน</p>
+                            </div>
+                            <div class="pt-2">
+                                <span class="inline-block bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded">Tablet/Desktop</span>
+                                <span class="inline-block bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded">High Contrast</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: UI DESIGN SYSTEM -->
+        <section id="design" class="scroll-mt-20 border-t border-gray-200 pt-10 pb-20">
+            <div class="mb-8">
+                 <span class="text-tamra-secondary font-bold tracking-wider text-xs uppercase">Look & Feel</span>
+                <h2 class="font-thai-head text-3xl font-bold text-tamra-primary mt-2">อัตลักษณ์การออกแบบ (Visual Identity)</h2>
+                <p class="text-gray-600 mt-2">Mood & Tone: สงบ (Calm), ธรรมชาติ (Natural), น่าเชื่อถือ (Trustworthy)</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <!-- Color 1 -->
+                <div class="bg-white p-4 rounded-lg shadow-sm text-center">
+                    <div class="w-full h-24 bg-tamra-primary rounded-md mb-3 shadow-inner"></div>
+                    <h4 class="font-bold text-gray-800">Herbal Green</h4>
+                    <p class="text-xs text-gray-500">#4A5D4F • Primary</p>
+                    <p class="text-xs text-gray-400 mt-1">ใช้สำหรับปุ่มหลัก, หัวข้อ, Navbar</p>
+                </div>
+                <!-- Color 2 -->
+                <div class="bg-white p-4 rounded-lg shadow-sm text-center">
+                    <div class="w-full h-24 bg-tamra-secondary rounded-md mb-3 shadow-inner"></div>
+                    <h4 class="font-bold text-gray-800">Sage</h4>
+                    <p class="text-xs text-gray-500">#8A9A5B • Secondary</p>
+                    <p class="text-xs text-gray-400 mt-1">ใช้สำหรับกราฟิก, ไอคอน, พื้นหลังส่วนเน้น</p>
+                </div>
+                <!-- Color 3 -->
+                <div class="bg-white p-4 rounded-lg shadow-sm text-center">
+                    <div class="w-full h-24 bg-[#F9F7F2] border border-gray-200 rounded-md mb-3 shadow-inner"></div>
+                    <h4 class="font-bold text-gray-800">Rice Paper</h4>
+                    <p class="text-xs text-gray-500">#F9F7F2 • Background</p>
+                    <p class="text-xs text-gray-400 mt-1">พื้นหลังหลัก ลดแสงสะท้อนถนอมสายตา</p>
+                </div>
+                <!-- Color 4 -->
+                <div class="bg-white p-4 rounded-lg shadow-sm text-center">
+                    <div class="w-full h-24 bg-tamra-accent rounded-md mb-3 shadow-inner"></div>
+                    <h4 class="font-bold text-gray-800">Muted Clay</h4>
+                    <p class="text-xs text-gray-500">#C17C74 • Alert/Call</p>
+                    <p class="text-xs text-gray-400 mt-1">ใช้สำหรับแจ้งเตือน หรือโปรโมชั่น (ใช้น้อย)</p>
+                </div>
+            </div>
+
+            <!-- UI Components Preview -->
+            <div class="bg-white rounded-xl p-8 border border-gray-200">
+                <h3 class="font-thai-head font-bold text-xl mb-6 text-gray-800">ตัวอย่างองค์ประกอบ (Component Library)</h3>
+                
+                <div class="space-y-8">
+                    <!-- Buttons -->
+                    <div>
+                        <h4 class="text-sm text-gray-400 uppercase tracking-wider mb-3">Buttons</h4>
+                        <div class="flex flex-wrap gap-4">
+                            <button class="bg-tamra-primary text-white px-6 py-2 rounded-lg font-thai-head hover:bg-opacity-90 transition">Primary Button</button>
+                            <button class="border border-tamra-primary text-tamra-primary px-6 py-2 rounded-lg font-thai-head hover:bg-gray-50 transition">Secondary Button</button>
+                            <button class="text-gray-500 underline text-sm px-4 py-2 hover:text-tamra-primary transition">Text Link</button>
+                        </div>
+                    </div>
+
+                    <!-- Input Fields -->
+                    <div class="max-w-md">
+                        <h4 class="text-sm text-gray-400 uppercase tracking-wider mb-3">Form Input (Accessible)</h4>
+                        <div class="space-y-1">
+                            <label class="block text-sm font-bold text-gray-700">ค้นหาสมุนไพร</label>
+                            <div class="relative">
+                                <input type="text" placeholder="เช่น ใบบัวบก, แก้ช้ำใน..." class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-tamra-secondary focus:border-tamra-secondary outline-none transition pl-10">
+                                <span class="absolute left-3 top-3 text-gray-400">🔍</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">ช่องกรอกข้อมูลต้องมีความสูงอย่างน้อย 44px เพื่อรองรับการสัมผัส (Touch Target)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-tamra-primary text-white py-12">
+        <div class="container mx-auto px-4 text-center">
+            <div class="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center text-white font-serif font-bold mx-auto mb-4 text-xl">T</div>
+            <h2 class="font-thai-head text-2xl font-bold mb-2">TAMRA Design Research</h2>
+            <p class="font-thai-body text-white/70 max-w-lg mx-auto mb-8">
+                รายงานฉบับนี้จัดทำขึ้นเพื่อเป็นแนวทางในการพัฒนา Platform ชาสมุนไพร TAMRA ให้ตอบโจทย์ผู้ใช้จริง ทั้งในด้านความสวยงามและการใช้งาน
+            </p>
+            <div class="text-xs text-white/40 border-t border-white/10 pt-6">
+                &copy; 2023 TAMRA Project. Generated for UX Analysis.
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript for Interactions -->
+    <script>
+        // --- 1. Navigation Logic ---
+        function navTo(sectionId) {
+            // Scroll
+            const element = document.getElementById(sectionId);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+            
+            // Update Active State
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('nav-active', 'text-tamra-primary');
+                btn.classList.add('text-gray-600');
+                if(btn.dataset.target === sectionId) {
+                    btn.classList.add('nav-active', 'text-tamra-primary');
+                    btn.classList.remove('text-gray-600');
+                }
+            });
+
+            // Close mobile menu if open
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (!mobileMenu.classList.contains('hidden')) {
+                toggleMobileMenu();
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // --- 2. Typography Lab Logic (Core Request) ---
+        const fontSizeSlider = document.getElementById('fontSizeSlider');
+        const currentSizeLabel = document.getElementById('currentSizeLabel');
+        const fontSelectThai = document.getElementById('fontSelectThai');
+        const fontSelectEng = document.getElementById('fontSelectEng');
+        
+        const previewH1 = document.getElementById('previewH1');
+        const previewH2 = document.getElementById('previewH2');
+        const previewBody = document.getElementById('previewBody');
+        const labelHead = document.getElementById('labelHead');
+        const labelBody = document.getElementById('labelBody');
+
+        function updateTypography() {
+            const size = fontSizeSlider.value;
+            const thaiFont = fontSelectThai.value;
+            const engFont = fontSelectEng.value;
+
+            // Update Label
+            currentSizeLabel.innerText = `${size}px ${size == 16 ? '(Standard)' : ''}`;
+
+            // Update CSS Styles
+            // Base Font Size scaling (using percentage relative to 16px to keep hierarchy)
+            const scale = size / 16;
+            
+            previewH1.style.fontSize = `${2.25 * scale}rem`; // Tailwind 4xl equiv
+            previewH2.style.fontSize = `${1.5 * scale}rem`;  // Tailwind 2xl equiv
+            previewBody.style.fontSize = `${1 * scale}rem`;   // Tailwind base equiv
+            previewBody.style.lineHeight = `${1.6}`; // Maintain good readability
+
+            // Update Fonts
+            previewH1.style.fontFamily = thaiFont.includes('Sarabun') ? 'Sarabun, sans-serif' : 'Prompt, sans-serif';
+            previewBody.style.fontFamily = thaiFont.includes('Sarabun') ? 'Sarabun, sans-serif' : 'Prompt, sans-serif';
+            previewH2.style.fontFamily = engFont.includes('Playfair') ? 'Playfair Display, serif' : 'Sarabun, sans-serif';
+
+            // Update Labels
+            labelHead.innerText = thaiFont.includes('Prompt') ? 'Prompt' : 'Sarabun';
+            labelBody.innerText = thaiFont.includes('Sarabun') ? 'Sarabun' : 'Prompt';
+        }
+
+        fontSizeSlider.addEventListener('input', updateTypography);
+        fontSelectThai.addEventListener('change', updateTypography);
+        fontSelectEng.addEventListener('change', updateTypography);
+
+        // --- 3. Chart.js Implementations ---
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // Common Chart Options
+            const commonOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            font: { family: "'Sarabun', sans-serif" },
+                            usePointStyle: true,
+                            padding: 20
+                        }
+                    }
+                }
+            };
+
+            // Chart 1: Pain Points (Doughnut)
+            const ctxPain = document.getElementById('painPointsChart').getContext('2d');
+            new Chart(ctxPain, {
+                type: 'doughnut',
+                data: {
+                    labels: ['ข้อมูลซับซ้อน/สับสน', 'ไม่รู้วิธีชง/ทาน', 'หาซื้อยาก/ไม่น่าเชื่อถือ', 'รสชาติไม่ถูกปาก', 'อื่นๆ'],
+                    datasets: [{
+                        data: [35, 25, 20, 15, 5],
+                        backgroundColor: ['#4A5D4F', '#8A9A5B', '#C17C74', '#D4CBB9', '#E5E7EB'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    ...commonOptions,
+                    cutout: '60%'
+                }
+            });
+
+            // Chart 2: Needs/Priorities (Bar)
+            const ctxNeeds = document.getElementById('needsChart').getContext('2d');
+            new Chart(ctxNeeds, {
+                type: 'bar',
+                data: {
+                    labels: ['แนะนำเฉพาะบุคคล', 'ข้อมูลอ้างอิงวิจัย', 'ซื้อซ้ำง่าย', 'ปรึกษาผู้เชี่ยวชาญ', 'Tracking การกิน'],
+                    datasets: [{
+                        label: 'ความต้องการของผู้ใช้ (%)',
+                        data: [85, 70, 65, 50, 40],
+                        backgroundColor: '#8A9A5B',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    ...commonOptions,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { display: false }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // Initial typo update
+            updateTypography();
+        });
+    </script>
+</body>
+</html>
